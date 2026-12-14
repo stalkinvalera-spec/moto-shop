@@ -1,0 +1,22 @@
+services:
+  app:
+    build: .
+    environment:
+      DB_PATH: /data/shop.db
+      COOKIE_SECURE: "1"
+    volumes:
+      - shop-data:/data
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+    depends_on: [app]
+    restart: unless-stopped
+volumes:
+  shop-data:
+  caddy-data:

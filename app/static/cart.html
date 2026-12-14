@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Корзина — МотоЦентр</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="logo" href="index.html"><img src="images/logo.svg" alt="Логотип МотоЦентра: мотоцикл">МотоЦентр</a>
+      <nav aria-label="Главное меню"><ul><li><a href="index.html">Главная</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="item.html">Модель</a></li><li><a href="cart.html" aria-current="page">Корзина</a></li><li><a href="contacts.html">Контакты</a></li><li><a href="account.html">Аккаунт</a></li></ul></nav>
+    </div>
+  </header>
+  <main>
+    <h1>Корзина</h1>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Модель</th><th>Цена</th><th>Кол-во</th><th>Сумма</th><th>Действие</th></tr></thead>
+        <tbody id="cart-body"></tbody>
+      </table>
+    </div>
+    <p class="status" id="cart-empty" hidden>Корзина пуста. Загляните в <a href="catalog.html">каталог</a>.</p>
+    <p><strong>Итого: <span id="cart-total">0 ₽</span></strong></p>
+    <button class="btn" type="button" id="checkout" hidden>Оформить заказ</button>
+    <p role="status" id="checkout-result"></p>
+  </main>
+  <footer>
+    <div class="bar"><p>© 2026 МотоЦентр. Ровной дороги!</p><p>Учебный проект</p></div>
+  </footer>
+</body>
+</html>

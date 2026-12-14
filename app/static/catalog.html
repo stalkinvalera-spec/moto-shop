@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Каталог — МотоЦентр</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="logo" href="index.html"><img src="images/logo.svg" alt="Логотип МотоЦентра: мотоцикл">МотоЦентр</a>
+      <nav aria-label="Главное меню"><ul><li><a href="index.html">Главная</a></li><li><a href="catalog.html" aria-current="page">Каталог</a></li><li><a href="item.html">Модель</a></li><li><a href="cart.html">Корзина</a></li><li><a href="contacts.html">Контакты</a></li><li><a href="account.html">Аккаунт</a></li></ul></nav>
+    </div>
+  </header>
+  <main>
+    <h1>Каталог мототехники</h1>
+    <form class="form" id="filter-form" novalidate>
+      <div class="field"><label for="f-category">Категория прав</label><select id="f-category"><option value="">Любая</option><option value="M">M — мопеды до 50 см³</option><option value="A1">A1 — до 125 см³</option><option value="A">A — без ограничений</option></select></div>
+      <div class="field"><label for="f-volume">Объём двигателя до, см³</label><input id="f-volume" type="text" inputmode="numeric" placeholder="например, 650"><span class="error" role="alert"></span></div>
+      <div class="field"><label for="f-sort">Сортировка</label><select id="f-sort"><option value="default">По умолчанию</option><option value="price-asc">Сначала дешёвые</option><option value="price-desc">Сначала дорогие</option><option value="name">По названию</option></select></div>
+      <div class="field"><button class="btn" type="submit">Применить</button><button class="btn" type="reset">Сбросить</button></div>
+    </form>
+    <p class="status" id="no-results" hidden>Ничего не найдено. Измените условия подбора.</p>
+    <div class="grid" id="bike-list"><p class="status">Загрузка…</p></div>
+  </main>
+  <footer>
+    <div class="bar"><p>© 2026 МотоЦентр. Ровной дороги!</p><p>Учебный проект</p></div>
+  </footer>
+</body>
+</html>

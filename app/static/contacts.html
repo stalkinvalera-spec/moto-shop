@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Контакты — МотоЦентр</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="logo" href="index.html"><img src="images/logo.svg" alt="Логотип МотоЦентра: мотоцикл">МотоЦентр</a>
+      <nav aria-label="Главное меню"><ul><li><a href="index.html">Главная</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="item.html">Модель</a></li><li><a href="cart.html">Корзина</a></li><li><a href="contacts.html" aria-current="page">Контакты</a></li><li><a href="account.html">Аккаунт</a></li></ul></nav>
+    </div>
+  </header>
+  <main>
+    <h1>Контакты</h1>
+    <p><em>МотоЦентр: подберём технику под ваши права и бюджет.</em></p>
+    <address>
+      Адрес: г. Москва, ул. Моторная, 7<br>
+      Телефон: <a href="tel:+74950000000">+7 (495) 000-00-00</a><br>
+      Режим работы: ежедневно, 10:00–20:00
+    </address>
+    <h2>Обратная связь</h2>
+    <form class="form" id="feedback-form" novalidate>
+      <div class="field"><label for="fb-name">Имя</label><input id="fb-name" type="text"><span class="error" role="alert"></span></div>
+      <div class="field"><label for="fb-email">E-mail</label><input id="fb-email" type="email"><span class="error" role="alert"></span></div>
+      <div class="field wide"><label for="fb-text">Сообщение</label><textarea id="fb-text" rows="4"></textarea><span class="error" role="alert"></span></div>
+      <button class="btn" type="submit">Отправить</button>
+      <p class="status" id="fb-result" role="status"></p>
+    </form>
+  </main>
+  <footer>
+    <div class="bar"><p>© 2026 МотоЦентр. Ровной дороги!</p><p>Учебный проект</p></div>
+  </footer>
+</body>
+</html>

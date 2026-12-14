@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Аккаунт — МотоЦентр</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="logo" href="index.html"><img src="images/logo.svg" alt="Логотип МотоЦентра: мотоцикл">МотоЦентр</a>
+      <nav aria-label="Главное меню"><ul><li><a href="index.html">Главная</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="item.html">Модель</a></li><li><a href="cart.html">Корзина</a></li><li><a href="contacts.html">Контакты</a></li><li><a href="account.html" aria-current="page">Аккаунт</a></li></ul></nav>
+    </div>
+  </header>
+  <main>
+    <h1>Личный кабинет</h1>
+    <section id="guest" hidden>
+      <h2>Вход</h2>
+      <form class="form" id="login-form" novalidate>
+      <div class="field"><label for="l-email">E-mail</label><input id="l-email" name="email" type="email" autocomplete="email"><span class="error" role="alert"></span></div>
+      <div class="field"><label for="l-pass">Пароль</label><input id="l-pass" name="password" type="password" autocomplete="current-password"><span class="error" role="alert"></span></div>
+        <button class="btn" type="submit">Войти</button>
+        <p class="error form-error" role="alert"></p>
+      </form>
+      <h2>Регистрация</h2>
+      <form class="form" id="register-form" novalidate>
+      <div class="field"><label for="r-name">Имя</label><input id="r-name" name="name" type="text" autocomplete="name"><span class="error" role="alert"></span></div>
+      <div class="field"><label for="r-email">E-mail</label><input id="r-email" name="email" type="email" autocomplete="email"><span class="error" role="alert"></span></div>
+      <div class="field"><label for="r-pass">Пароль (не короче 6 символов)</label><input id="r-pass" name="password" type="password" autocomplete="new-password"><span class="error" role="alert"></span></div>
+        <button class="btn" type="submit">Зарегистрироваться</button>
+        <p class="error form-error" role="alert"></p>
+      </form>
+    </section>
+    <section id="user" hidden>
+      <p>Вы вошли как <strong id="user-name"></strong> (<span id="user-email"></span>). <button class="btn" type="button" id="logout">Выйти</button></p>
+      <h2>Мои заказы</h2>
+      <div class="grid" id="orders"></div>
+    </section>
+  </main>
+  <footer>
+    <div class="bar"><p>© 2026 МотоЦентр. Ровной дороги!</p><p>Учебный проект</p></div>
+  </footer>
+</body>
+</html>
