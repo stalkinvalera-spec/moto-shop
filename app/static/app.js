@@ -44,9 +44,9 @@ function cardHtml(bike, heading) {
   </article>`;
 }
 
-async function loadCards(box, heading, pick = (bikes) => bikes) {
+async function loadCards(box, heading) {
   try {
-    const bikes = pick(await api("/bikes"));
+    const bikes = await api("/bikes");
     box.innerHTML = bikes.map((bike) => cardHtml(bike, heading)).join("");
     return true;
   } catch (error) {
@@ -124,11 +124,6 @@ function setupFilter(list) {
     empty.hidden = shown > 0;
   });
   form.addEventListener("reset", () => setTimeout(() => form.requestSubmit(), 0));
-}
-
-async function initHome() {
-  const box = $("#popular-list");
-  if (box) await loadCards(box, "h3", (bikes) => bikes.slice(2, 8));
 }
 
 async function initCatalog() {
@@ -284,7 +279,6 @@ async function initAccount() {
 }
 
 initFeedbackForm();
-initHome();
 initCatalog();
 initItem();
 initCart();

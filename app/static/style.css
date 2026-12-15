@@ -25,7 +25,13 @@ img { max-width:100%; height:auto; display:block; }
 .btn { display:inline-block; background:var(--accent); color:#fff; border:0; border-radius:6px;
   padding:.6rem 1rem; font-size:1rem; cursor:pointer; text-decoration:none; }
 .btn:hover, .btn:focus-visible { background:#8f330b; }
-.hero { background:var(--card); border-radius:8px; padding:1.5rem; margin-bottom:1.5rem; border:1px solid var(--line); }
+.hero { color:#fff; border-radius:8px; padding:2.5rem 1.5rem; margin-bottom:1.5rem; min-height:320px;
+  display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:.75rem;
+  background:linear-gradient(90deg, rgba(43,33,24,.95) 35%, rgba(43,33,24,.1)), url(images/hero.svg) right center / cover; }
+.hero h1 { margin:0; font-size:clamp(2rem, 6vw, 3.2rem); }
+.hero .lead { margin:0; max-width:32rem; font-size:1.15rem; }
+@media (max-width:600px) { .hero { background:linear-gradient(rgba(43,33,24,.75), rgba(43,33,24,.75)), url(images/hero.svg) right center / cover; } }
+.badge { align-self:flex-start; background:var(--accent); color:#fff; border-radius:999px; padding:.1rem .7rem; font-size:.85rem; }
 .form { display:flex; flex-wrap:wrap; gap:1rem; align-items:flex-start; background:var(--card);
   border:1px solid var(--line); border-radius:8px; padding:1rem; margin-bottom:1rem; }
 .field { display:flex; flex-direction:column; gap:.25rem; flex:1 1 180px; }
