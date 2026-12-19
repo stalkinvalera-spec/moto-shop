@@ -5,23 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Контакты — МотоЦентр</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <header>
     <div class="bar">
       <a class="logo" href="index.html"><img src="images/logo.svg" alt="Логотип МотоЦентра: мотоцикл">МотоЦентр</a>
-      <nav aria-label="Главное меню"><ul><li><a href="index.html">Главная</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="item.html">Модель</a></li><li><a href="cart.html">Корзина</a></li><li><a href="contacts.html" aria-current="page">Контакты</a></li><li><a href="account.html">Аккаунт</a></li></ul></nav>
+      <nav aria-label="Главное меню"><ul><li><a href="index.html">Главная</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="cart.html">Корзина</a></li><li><a href="contacts.html" aria-current="page">Контакты</a></li><li><a href="account.html">Аккаунт</a></li></ul></nav>
     </div>
   </header>
   <main>
     <h1>Контакты</h1>
     <p><em>МотоЦентр: подберём технику под ваши права и бюджет.</em></p>
     <address>
-      Адрес: г. Москва, ул. Моторная, 7<br>
+      Адрес: г. Москва, ул. Тверская, 7<br>
       Телефон: <a href="tel:+74950000000">+7 (495) 000-00-00</a><br>
       Режим работы: ежедневно, 10:00–20:00
     </address>
+    <h2>Как нас найти</h2>
+    <div id="map" data-address="Москва, улица Тверская, 7" role="region" aria-label="Карта: адрес магазина"></div>
+    <p class="status" id="map-status">Загрузка карты…</p>
     <h2>Обратная связь</h2>
     <form class="form" id="feedback-form" novalidate>
       <div class="field"><label for="fb-name">Имя</label><input id="fb-name" type="text"><span class="error" role="alert"></span></div>

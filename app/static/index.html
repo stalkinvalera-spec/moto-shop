@@ -11,18 +11,42 @@
   <header>
     <div class="bar">
       <a class="logo" href="index.html"><img src="images/logo.svg" alt="Логотип МотоЦентра: мотоцикл">МотоЦентр</a>
-      <nav aria-label="Главное меню"><ul><li><a href="index.html" aria-current="page">Главная</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="item.html">Модель</a></li><li><a href="cart.html">Корзина</a></li><li><a href="contacts.html">Контакты</a></li><li><a href="account.html">Аккаунт</a></li></ul></nav>
+      <nav aria-label="Главное меню"><ul><li><a href="index.html" aria-current="page">Главная</a></li><li><a href="catalog.html">Каталог</a></li><li><a href="cart.html">Корзина</a></li><li><a href="contacts.html">Контакты</a></li><li><a href="account.html">Аккаунт</a></li></ul></nav>
     </div>
   </header>
   <main>
-    <section class="hero">
+        <section class="hero">
       <h1>МотоЦентр</h1>
-      <p class="lead">Скутеры, лёгкие мотоциклы и тяжёлые байки. Подберём технику под вашу категорию прав и объём двигателя.</p>
-      <a class="btn" href="catalog.html">Открыть каталог</a>
+      <p class="lead">Скутеры, лёгкие мотоциклы и тяжёлые байки под вашу категорию прав.</p>
+      <form class="hero-search" action="catalog.html" method="get">
+        <select name="cat" aria-label="Категория прав"><option value="">Любая категория</option><option value="M">M — до 50 см³</option><option value="A1">A1 — до 125 см³</option><option value="A">A — без ограничений</option></select>
+        <input name="price_max" type="number" min="0" step="10000" placeholder="Цена до, ₽" aria-label="Цена до, рублей">
+        <button class="btn" type="submit">Показать модели</button>
+      </form>
+    </section>
+    <section>
+      <h2>Выберите по категории</h2>
+      <div class="tiles">
+        <a class="tile" href="catalog.html?cat=M"><img src="images/bike-1.jpg" alt="Скутер Honda Dio 50" width="800" height="600"><span><strong>Скутеры и мопеды</strong><small>Категория M, до 50 см³</small></span></a>
+        <a class="tile" href="catalog.html?cat=A1"><img src="images/bike-4.jpg" alt="Мотоцикл Honda CB125R" width="800" height="600"><span><strong>Лёгкие мотоциклы</strong><small>Категория A1, до 125 см³</small></span></a>
+        <a class="tile" href="catalog.html?cat=A"><img src="images/bike-7.jpg" alt="Мотоцикл Yamaha MT-07" width="800" height="600"><span><strong>Мотоциклы</strong><small>Категория A, без ограничений</small></span></a>
+      </div>
+    </section>
+    <section>
+      <h2>Популярные бренды</h2>
+      <ul class="chips">
+        <li><a href="catalog.html?q=Honda">Honda</a></li>
+        <li><a href="catalog.html?q=Yamaha">Yamaha</a></li>
+        <li><a href="catalog.html?q=Kawasaki">Kawasaki</a></li>
+        <li><a href="catalog.html?q=Suzuki">Suzuki</a></li>
+        <li><a href="catalog.html?q=KTM">KTM</a></li>
+        <li><a href="catalog.html?q=BMW">BMW</a></li>
+        <li><a href="catalog.html?q=Harley-Davidson">Harley-Davidson</a></li>
+      </ul>
     </section>
     <section>
       <h2>Самые популярные модели</h2>
-      <div class="grid">
+      <div class="grid grid-fit">
         <article class="card">
           <span class="badge">Для города</span>
           <img src="images/bike-1.jpg" alt="Мотоцикл Honda Dio 50" width="800" height="600">
@@ -50,16 +74,16 @@
           <p>Нейкед с отзывчивым двухцилиндровым двигателем: хорош и в городе  и на трассе. Для тех  кто уже ездит и хочет больше динамики.</p>
           <a class="btn" href="item.html?id=7">Смотреть модель</a>
         </article>
+        <article class="card">
+          <span class="badge">Для спорта</span>
+          <img src="images/bike-6.jpg" alt="Мотоцикл Kawasaki Ninja 400" width="800" height="600">
+          <h3>Kawasaki Ninja 400</h3>
+          <p>Категория A, 399 см³</p>
+          <p class="price">780 000 ₽</p>
+          <p>Спортивный облик и мягкий характер: удобен в городе и для первых поездок на трассе, но выглядит как настоящий спортбайк.</p>
+          <a class="btn" href="item.html?id=6">Смотреть модель</a>
+        </article>
       </div>
-    </section>
-    <section>
-      <h2>Какие права нужны</h2>
-      <div class="grid">
-        <article class="card"><h3>Категория M</h3><p>Мопеды и скутеры с объёмом двигателя до 50 см³.</p></article>
-        <article class="card"><h3>Категория A1</h3><p>Мотоциклы до 125 см³ и мощностью до 11 кВт.</p></article>
-        <article class="card"><h3>Категория A</h3><p>Любые мотоциклы без ограничений по объёму и мощности.</p></article>
-      </div>
-      <p><a href="catalog.html">Подобрать модель по категории и объёму двигателя</a></p>
     </section>
   </main>
   <footer>

@@ -93,10 +93,14 @@ function initFeedbackForm() {
 function setupFilter(list) {
   const form = $("#filter-form");
   const cards = [...list.querySelectorAll(".card")];
-  const volume = form.querySelector("#f-volume");
+  const search = form.querySelector("#f-search");
   const category = form.querySelector("#f-category");
+  const volume = form.querySelector("#f-volume");
+  const priceMin = form.querySelector("#f-price-min");
+  const priceMax = form.querySelector("#f-price-max");
   const sort = form.querySelector("#f-sort");
   const empty = $("#no-results");
+  const found = $("#found");
   const sorters = {
     default: (a, b) => a.dataset.id - b.dataset.id,
     "price-asc": (a, b) => a.dataset.price - b.dataset.price,
@@ -104,26 +108,54 @@ function setupFilter(list) {
     name: (a, b) => a.dataset.name.localeCompare(b.dataset.name, "ru"),
   };
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const raw = volume.value.trim();
-    const maxVolume = Number(raw);
-    if (raw !== "" && (!Number.isInteger(maxVolume) || maxVolume < 50 || maxVolume > 2000)) {
-      setError(volume, "Введите объём двигателя целым числом от 50 до 2000 см³");
+  // Пустое поле — без ограничения (""), неверный ввод — null и ошибка рядом с полем.
+  function readNumber(field, min, max, message) {
+    const raw = field.value.trim();
+    const value = Number(raw);
+    const valid = raw === "" || (Number.isInteger(value) && value >= min && value <= max);
+    setError(field, valid ? "" : message);
+    return valid ? (raw === "" ? "" : value) : null;
+  }
+
+  function apply() {
+    const maxVolume = readNumber(volume, 50, 2000, "Целое число от 50 до 2000");
+    const minPrice = readNumber(priceMin, 0, 10000000, "Введите сумму в рублях");
+    const maxPrice = readNumber(priceMax, 0, 10000000, "Введите сумму в рублях");
+    if ([maxVolume, minPrice, maxPrice].includes(null)) return;
+    if (minPrice !== "" && maxPrice !== "" && minPrice > maxPrice) {
+      setError(priceMax, "Не меньше, чем «от»");
       return;
     }
-    setError(volume, "");
+    const query = search.value.trim().toLowerCase();
     let shown = 0;
     cards.sort(sorters[sort.value]).forEach((card) => {
-      const fitsVolume = raw === "" || Number(card.dataset.volume) <= maxVolume;
-      const fitsCategory = category.value === "" || card.dataset.cat === category.value;
-      card.hidden = !(fitsVolume && fitsCategory);
-      if (!card.hidden) shown++;
+      const price = Number(card.dataset.price);
+      const fits = card.dataset.name.toLowerCase().includes(query)
+        && (category.value === "" || card.dataset.cat === category.value)
+        && (maxVolume === "" || Number(card.dataset.volume) <= maxVolume)
+        && (minPrice === "" || price >= minPrice)
+        && (maxPrice === "" || price <= maxPrice);
+      card.hidden = !fits;
+      if (fits) shown++;
       list.append(card);
     });
     empty.hidden = shown > 0;
+    found.textContent = "Найдено моделей: " + shown;
+  }
+
+  // Начальные значения можно передать ссылкой: catalog.html?q=Honda&cat=A1&price_max=700000
+  const params = new URLSearchParams(location.search);
+  search.value = params.get("q") || "";
+  category.value = params.get("cat") || "";
+  priceMax.value = params.get("price_max") || "";
+
+  form.addEventListener("input", apply);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    apply();
   });
-  form.addEventListener("reset", () => setTimeout(() => form.requestSubmit(), 0));
+  form.addEventListener("reset", () => setTimeout(apply, 0));
+  apply();
 }
 
 async function initCatalog() {
@@ -144,6 +176,27 @@ async function loadUsdPrice() {
     out.textContent = (Number(out.dataset.rub) / rate).toFixed(2) + " $ (курс ЦБ РФ на " + date + ")";
   } catch (error) {
     out.textContent = "не удалось получить курс. Проверьте интернет и обновите страницу.";
+  }
+}
+
+async function initMap() {
+  const box = $("#map");
+  if (!box) return;
+  const status = $("#map-status");
+  try {
+    if (typeof L === "undefined") throw new Error("Leaflet не загрузился");
+    const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(box.dataset.address);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const places = await response.json();
+    if (places.length === 0) throw new Error("Адрес не найден");
+    const point = [Number(places[0].lat), Number(places[0].lon)];
+    const map = L.map(box).setView(point, 16);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© участники OpenStreetMap" }).addTo(map);
+    L.marker(point).addTo(map).bindPopup("МотоЦентр").openPopup();
+    status.hidden = true;
+  } catch (error) {
+    status.textContent = "Не удалось показать карту. Наш адрес: " + box.dataset.address;
   }
 }
 
@@ -257,6 +310,17 @@ async function initAccount() {
     guest.hidden = false;
     bindAuthForm("#login-form", "/login");
     bindAuthForm("#register-form", "/register");
+    guest.addEventListener("click", (event) => {
+      const link = event.target.closest("[data-auth]");
+      if (!link) return;
+      event.preventDefault();
+      const register = link.dataset.auth === "register";
+      $("#login-form").hidden = register;
+      $("#register-form").hidden = !register;
+      $("#to-register").hidden = register;
+      $("#to-login").hidden = !register;
+      $("#auth-title").textContent = register ? "Регистрация" : "Вход";
+    });
     return;
   }
   $("#user").hidden = false;
@@ -281,5 +345,6 @@ async function initAccount() {
 initFeedbackForm();
 initCatalog();
 initItem();
+initMap();
 initCart();
 initAccount();
