@@ -1,6 +1,7 @@
 const RATES_URL = "https://www.cbr-xml-daily.ru/daily_json.js";
 const CART_KEY = "motocenter-cart";
 const NET_ERROR = "Не удалось связаться с сервером. Проверьте интернет и обновите страницу.";
+const MAX_QTY = 20;
 const $ = (selector) => document.querySelector(selector);
 const rub = (value) => value.toLocaleString("ru-RU") + " ₽";
 const esc = (text) => String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -35,24 +36,13 @@ function setError(field, message) {
 }
 
 function cardHtml(bike, heading) {
-  return `<article class="card" data-id="${bike.id}" data-name="${esc(bike.name)}" data-cat="${bike.category}" data-volume="${bike.volume}" data-price="${bike.price}">
+  return `<article class="card" data-id="${esc(bike.id)}" data-name="${esc(bike.name)}" data-cat="${esc(bike.category)}" data-volume="${esc(bike.volume)}" data-price="${esc(bike.price)}">
     <img src="images/${esc(bike.image)}" alt="Мотоцикл ${esc(bike.name)}" width="800" height="600">
-    <${heading}><a href="item.html?id=${bike.id}">${esc(bike.name)}</a></${heading}>
-    <p>Категория ${bike.category}, ${bike.volume} см³</p>
+    <${heading}><a href="item.html?id=${esc(bike.id)}">${esc(bike.name)}</a></${heading}>
+    <p>Категория ${esc(bike.category)}, ${esc(bike.volume)} см³</p>
     <p class="price">${rub(bike.price)}</p>
-    <button class="btn" type="button" data-add="${bike.id}">В корзину</button>
+    <button class="btn" type="button" data-add="${esc(bike.id)}">В корзину</button>
   </article>`;
-}
-
-async function loadCards(box, heading) {
-  try {
-    const bikes = await api("/bikes");
-    box.innerHTML = bikes.map((bike) => cardHtml(bike, heading)).join("");
-    return true;
-  } catch (error) {
-    box.innerHTML = `<p class="status">${esc(error.message)}</p>`;
-    return false;
-  }
 }
 
 // Одна кнопка «В корзину» на любой странице: слушаем клики на всём документе.
@@ -60,7 +50,7 @@ document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-add]");
   if (!button) return;
   const cart = getCart();
-  cart[button.dataset.add] = Math.min(20, (cart[button.dataset.add] || 0) + 1);
+  cart[button.dataset.add] = Math.min(MAX_QTY, (cart[button.dataset.add] || 0) + 1);
   saveCart(cart);
   button.textContent = "Добавлено ✓";
 });
@@ -73,7 +63,7 @@ function initFeedbackForm() {
   const text = form.querySelector("#fb-text");
   const result = form.querySelector("#fb-result");
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const nameError = name.value.trim().length < 2 ? "Введите имя (минимум 2 символа)" : "";
     const emailError = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()) ? "" : "Введите e-mail в формате name@example.com";
@@ -85,14 +75,18 @@ function initFeedbackForm() {
       result.textContent = "";
       return;
     }
-    result.textContent = "Спасибо, " + name.value.trim() + "! Сообщение проверено.";
-    form.reset();
+    try {
+      await api("/feedback", { method: "POST", body: { name: name.value.trim(), email: email.value.trim(), message: text.value.trim() } });
+      result.textContent = "Спасибо, " + name.value.trim() + "! Сообщение отправлено.";
+      form.reset();
+    } catch (error) {
+      result.textContent = error.message;
+    }
   });
 }
 
 function setupFilter(list) {
   const form = $("#filter-form");
-  const cards = [...list.querySelectorAll(".card")];
   const search = form.querySelector("#f-search");
   const category = form.querySelector("#f-category");
   const volume = form.querySelector("#f-volume");
@@ -101,6 +95,9 @@ function setupFilter(list) {
   const sort = form.querySelector("#f-sort");
   const empty = $("#no-results");
   const found = $("#found");
+  let cards = [];
+  let loadedKey = null; // какие категория и объём уже запрошены у сервера
+  let requestId = 0; // номер последнего запроса: устаревшие ответы игнорируем
   const sorters = {
     default: (a, b) => a.dataset.id - b.dataset.id,
     "price-asc": (a, b) => a.dataset.price - b.dataset.price,
@@ -117,7 +114,7 @@ function setupFilter(list) {
     return valid ? (raw === "" ? "" : value) : null;
   }
 
-  function apply() {
+  async function apply() {
     const maxVolume = readNumber(volume, 50, 2000, "Целое число от 50 до 2000");
     const minPrice = readNumber(priceMin, 0, 10000000, "Введите сумму в рублях");
     const maxPrice = readNumber(priceMax, 0, 10000000, "Введите сумму в рублях");
@@ -126,13 +123,33 @@ function setupFilter(list) {
       setError(priceMax, "Не меньше, чем «от»");
       return;
     }
-    const query = search.value.trim().toLowerCase();
+    // Категорию и объём двигателя фильтрует сервер; запрос идёт только при их изменении.
+    const key = category.value + "|" + maxVolume;
+    if (key !== loadedKey) {
+      loadedKey = null;
+      const id = ++requestId;
+      const query = new URLSearchParams();
+      if (category.value) query.set("category", category.value);
+      if (maxVolume !== "") query.set("max_volume", maxVolume);
+      try {
+        const bikes = await api("/bikes?" + query.toString());
+        if (id !== requestId) return;
+        list.innerHTML = bikes.map((bike) => cardHtml(bike, "h2")).join("");
+      } catch (error) {
+        if (id !== requestId) return;
+        list.innerHTML = `<p class="status">${esc(error.message)}</p>`;
+        found.textContent = "";
+        return;
+      }
+      loadedKey = key;
+      cards = [...list.querySelectorAll(".card")];
+    }
+    // Поиск по названию, цена и сортировка выполняются в браузере.
+    const text = search.value.trim().toLowerCase();
     let shown = 0;
     cards.sort(sorters[sort.value]).forEach((card) => {
       const price = Number(card.dataset.price);
-      const fits = card.dataset.name.toLowerCase().includes(query)
-        && (category.value === "" || card.dataset.cat === category.value)
-        && (maxVolume === "" || Number(card.dataset.volume) <= maxVolume)
+      const fits = card.dataset.name.toLowerCase().includes(text)
         && (minPrice === "" || price >= minPrice)
         && (maxPrice === "" || price <= maxPrice);
       card.hidden = !fits;
@@ -158,9 +175,9 @@ function setupFilter(list) {
   apply();
 }
 
-async function initCatalog() {
+function initCatalog() {
   const list = $("#bike-list");
-  if (list && (await loadCards(list, "h2"))) setupFilter(list);
+  if (list) setupFilter(list);
 }
 
 async function loadUsdPrice() {
@@ -200,10 +217,50 @@ async function initMap() {
   }
 }
 
+function showMessage(box, title, text) {
+  $("#bike-title").textContent = title;
+  box.innerHTML = `<p class="status">${esc(text)} <a href="catalog.html">Вернуться в каталог</a></p>`;
+}
+
+function initViewingForm(bikeId) {
+  const form = $("#viewing-form");
+  const name = form.querySelector("#v-name");
+  const phone = form.querySelector("#v-phone");
+  const date = form.querySelector("#v-date");
+  const result = $("#viewing-result");
+  const today = new Date().toLocaleDateString("sv-SE"); // дата в формате ГГГГ-ММ-ДД
+  date.min = today;
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const nameError = name.value.trim().length < 2 ? "Введите имя (минимум 2 символа)" : "";
+    const phoneError = /^\+?[\d\s()-]{7,20}$/.test(phone.value.trim()) ? "" : "Введите телефон, например +7 495 000-00-00";
+    const dateError = date.value === "" || date.value < today ? "Выберите дату не раньше сегодняшней" : "";
+    setError(name, nameError);
+    setError(phone, phoneError);
+    setError(date, dateError);
+    if (nameError || phoneError || dateError) {
+      result.textContent = "";
+      return;
+    }
+    try {
+      await api("/viewings", { method: "POST", body: { bike_id: bikeId, name: name.value.trim(), phone: phone.value.trim(), visit_date: date.value } });
+      result.textContent = "Заявка принята. Мы свяжемся с вами для подтверждения.";
+      form.reset();
+    } catch (error) {
+      result.textContent = error.message;
+    }
+  });
+}
+
 async function initItem() {
   const box = $("#bike-box");
   if (!box) return;
-  const id = Number(new URLSearchParams(location.search).get("id")) || 7;
+  const id = Number(new URLSearchParams(location.search).get("id"));
+  if (!Number.isInteger(id) || id < 1) {
+    showMessage(box, "Модель не найдена", "Не указан номер модели.");
+    return;
+  }
   try {
     const bike = await api("/bikes/" + id);
     document.title = bike.name + " — МотоЦентр";
@@ -212,15 +269,38 @@ async function initItem() {
       <div>
         <p>${esc(bike.description)}</p>
         <h2>Характеристики</h2>
-        <dl><dt>Категория прав</dt><dd>${bike.category}</dd><dt>Объём двигателя</dt><dd>${bike.volume} см³</dd><dt>Мощность</dt><dd>${bike.power} л.с.</dd></dl>
+        <dl><dt>Категория прав</dt><dd>${esc(bike.category)}</dd><dt>Объём двигателя</dt><dd>${esc(bike.volume)} см³</dd><dt>Мощность</dt><dd>${esc(bike.power)} л.с.</dd></dl>
         <p class="price">Цена: ${rub(bike.price)}</p>
-        <p>В долларах: <span id="usd-price" data-rub="${bike.price}">—</span></p>
-        <button class="btn" type="button" data-add="${bike.id}">В корзину</button>
+        <p>В долларах: <span id="usd-price" data-rub="${esc(bike.price)}">—</span></p>
+        <button class="btn" type="button" data-add="${esc(bike.id)}">В корзину</button>
+        <h2>Записаться на просмотр</h2>
+        <form class="auth-form" id="viewing-form" novalidate>
+          <div class="field"><label for="v-name">Имя</label><input id="v-name" type="text" autocomplete="name"><span class="error" role="alert"></span></div>
+          <div class="field"><label for="v-phone">Телефон</label><input id="v-phone" type="tel" autocomplete="tel"><span class="error" role="alert"></span></div>
+          <div class="field"><label for="v-date">Дата просмотра</label><input id="v-date" type="date"><span class="error" role="alert"></span></div>
+          <button class="btn" type="submit">Отправить заявку</button>
+          <p role="status" id="viewing-result"></p>
+        </form>
       </div>`;
+    initViewingForm(bike.id);
     loadUsdPrice();
   } catch (error) {
-    box.innerHTML = `<p class="status">${esc(error.message)}</p>`;
+    showMessage(box, error.status === 404 ? "Модель не найдена" : "Ошибка загрузки", error.message);
   }
+}
+
+// Оставляет в корзине только известные модели с количеством от 1 до MAX_QTY
+// и считает сумму по ценам каталога. Возвращает список позиций заказа и сумму.
+function prepareOrder(cart, bikes) {
+  const priceById = new Map(bikes.map((bike) => [String(bike.id), bike.price]));
+  const items = [];
+  let total = 0;
+  for (const [id, qty] of Object.entries(cart)) {
+    if (!priceById.has(id) || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) continue;
+    items.push({ bike_id: Number(id), qty });
+    total += qty * priceById.get(id);
+  }
+  return { items, total };
 }
 
 async function initCart() {
@@ -240,7 +320,7 @@ async function initCart() {
     const cart = getCart();
     const ids = Object.keys(cart).filter((id) => byId[id]);
     body.innerHTML = ids.map((id) => `<tr class="cart-row" data-id="${id}"><td>${esc(byId[id].name)}</td><td>${rub(byId[id].price)}</td>
-      <td><input class="qty" type="number" min="1" max="20" value="${cart[id]}" aria-label="Количество: ${esc(byId[id].name)}"></td>
+      <td><input class="qty" type="number" min="1" max="${MAX_QTY}" value="${cart[id]}" aria-label="Количество: ${esc(byId[id].name)}"></td>
       <td>${rub(cart[id] * byId[id].price)}</td><td><button class="btn remove" type="button">Убрать</button></td></tr>`).join("");
     $("#cart-total").textContent = rub(ids.reduce((sum, id) => sum + cart[id] * byId[id].price, 0));
     $("#cart-empty").hidden = ids.length > 0;
@@ -250,7 +330,7 @@ async function initCart() {
   body.addEventListener("change", (event) => {
     if (!event.target.classList.contains("qty")) return;
     const cart = getCart();
-    cart[event.target.closest(".cart-row").dataset.id] = Math.min(20, Math.max(1, Number(event.target.value) || 1));
+    cart[event.target.closest(".cart-row").dataset.id] = Math.min(MAX_QTY, Math.max(1, Number(event.target.value) || 1));
     saveCart(cart);
     render();
   });
@@ -263,7 +343,11 @@ async function initCart() {
   });
   $("#checkout").addEventListener("click", async () => {
     const result = $("#checkout-result");
-    const items = Object.entries(getCart()).map(([id, qty]) => ({ bike_id: Number(id), qty }));
+    const { items } = prepareOrder(getCart(), bikes);
+    if (items.length === 0) {
+      result.textContent = "В корзине нет доступных моделей.";
+      return;
+    }
     try {
       const order = await api("/orders", { method: "POST", body: { items } });
       saveCart({});
@@ -328,6 +412,7 @@ async function initAccount() {
   $("#user-email").textContent = user.email;
   $("#logout").addEventListener("click", async () => {
     await api("/logout", { method: "POST" });
+    localStorage.removeItem(CART_KEY); // корзина не должна достаться следующему человеку за этим браузером
     location.reload();
   });
   try {
